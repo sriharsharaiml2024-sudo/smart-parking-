@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ParkSense: Smart Parking</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1><span>P</span> ParkSense</h1>
+  <p>Live AI slot detection and booking, ₹50 per hour</p>
+</header>
+<main>
+  <section>
+    <h2>Live camera</h2>
+    <div class="row">
+      <button id="start">Start camera</button>
+      <button id="draw" disabled>Mark a slot</button>
+      <button id="clear">Remove all slots</button>
+    </div>
+    <p id="status" role="status">Start the camera, then drag a box over each parking slot.</p>
+    <div id="stage">
+      <video id="video" autoplay muted playsinline></video>
+      <canvas id="overlay"></canvas>
+    </div>
+  </section>
+
+  <section>
+    <h2>Slots</h2>
+    <div id="slots"></div>
+  </section>
+
+  <section>
+    <h2>Book a slot</h2>
+    <form id="form">
+      <label>Slot <select id="slot" required></select></label>
+      <label>Name <input id="name" required></label>
+      <label>Vehicle number <input id="vehicle" required placeholder="KA01AB1234"></label>
+      <label>Hours <input id="hours" type="number" min="1" max="24" value="1" required></label>
+      <p>Charge: <strong id="charge">₹50</strong></p>
+      <button>Book slot</button>
+    </form>
+    <p id="message" role="status"></p>
+    <ul id="bookings"></ul>
+  </section>
+
+  <section>
+    <h2>Forecast for the next 6 hours</h2>
+    <div id="forecast"></div>
+    <p><small>Bars show the expected share of free slots. “Estimate” means no camera data exists for that hour yet.</small></p>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
