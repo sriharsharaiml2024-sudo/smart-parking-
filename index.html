@@ -4,13 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ParkSense: Smart Parking</title>
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;800&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
-  <h1><span>P</span> ParkSense</h1>
-  <p>Live AI slot detection and booking, ₹50 per hour</p>
+  <div class="wrap">
+    <div class="brand"><div class="sign">P</div><div><h1>ParkSense</h1><p class="tag">Live AI slot detection, booking and forecasts</p></div></div>
+    <span class="price">₹50 per hour</span>
+    <div class="counts">
+      <div><strong id="cFree">0</strong><span>Free</span></div>
+      <div><strong id="cBusy">0</strong><span>Occupied</span></div>
+      <div><strong id="cBooked">0</strong><span>Booked</span></div>
+    </div>
+  </div>
 </header>
 <main>
   <section>
@@ -52,6 +59,7 @@
     <p><small>Bars show the expected share of free slots. “Estimate” means no camera data exists for that hour yet.</small></p>
   </section>
 </main>
+<footer>ParkSense. Detection runs in your browser; no video leaves your device.</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>

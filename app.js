@@ -23,10 +23,11 @@ $('start').onclick = async () => {
       video: { facingMode: { ideal: 'environment' } }, audio: false });
     video.srcObject = stream;
     await video.play();
-    stream.getVideoTracks()[0].onended = () => { live = false; $('start').disabled = false; render(); };
+    stream.getVideoTracks()[0].onended = () => { live = false; $('stage').classList.remove('live'); $('start').disabled = false; render(); };
     $('status').textContent = 'Loading AI model…';
     model = model || await cocoSsd.load();
     live = true;
+    $('stage').classList.add('live');
     $('draw').disabled = false;
     $('status').textContent = 'Camera is live. Tap "Mark a slot", then drag a box over a parking space.';
     detect();
@@ -123,11 +124,15 @@ function render() {
   $('slots').replaceChildren(...slots.map((_, i) => {
     const d = document.createElement('div');
     d.className = 'slot ' + state(i);
-    d.textContent = `S${i + 1}: ${state(i)}`;
+    d.innerHTML = `<b>S${i + 1}</b><span>${state(i)}</span>`;
     return d;
   }));
   if (!slots.length) $('slots').textContent = 'No slots yet. Start the camera and mark your parking spaces.';
 
+  const st = slots.map((_, i) => state(i));
+  $('cFree').textContent = st.filter(x => x === 'free').length;
+  $('cBusy').textContent = st.filter(x => x === 'occupied').length;
+  $('cBooked').textContent = st.filter(x => x === 'booked').length;
   const chosen = $('slot').value;
   const free = slots.map((_, i) => i).filter(i => state(i) === 'free');
   const options = free.map(i => new Option('S' + (i + 1), i));
@@ -174,7 +179,7 @@ function forecast() {
     const pct = Math.round((1 - busy) * 100);
     const row = document.createElement('div');
     row.className = 'bar';
-    row.innerHTML = `<span>${hour}:00</span><div><i style="width:${pct}%"></i></div><span>${pct}% ${rec ? 'free' : 'estimate'}</span>`;
+    row.innerHTML = `<span>${hour}:00</span><div><i class="${pct < 30 ? 'low' : ''}" style="width:${pct}%"></i></div><span>${pct}% ${rec ? 'free' : 'estimate'}</span>`;
     return row;
   }));
 }
