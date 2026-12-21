@@ -35,6 +35,7 @@ button:disabled{opacity:.5;cursor:default}
 #stage::before{content:"Camera is off";position:absolute;inset:0;display:grid;place-items:center;color:#8a939b;font:600 1.3rem 'Barlow Condensed'}
 #stage.live::before{display:none}
 #stage.live::after{content:"LIVE";position:absolute;top:10px;left:10px;background:var(--busy);color:#fff;font:700 .85rem Barlow;padding:.1rem .6rem;border-radius:99px;animation:pulse 1.6s infinite}
+#stage.demo::after{content:"DEMO VIDEO";background:var(--blue);animation:none}
 @keyframes pulse{50%{opacity:.45}}
 video{display:block;width:100%;position:relative}
 canvas{position:absolute;inset:0;width:100%;height:100%}

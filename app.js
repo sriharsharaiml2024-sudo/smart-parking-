@@ -15,33 +15,60 @@ const state = i => activeBooking(i) ? 'booked'
   : !live || slots[i].occupied === undefined ? 'unknown'
   : slots[i].occupied ? 'occupied' : 'free';
 
+let stream = null, demo = false, loopId = 0;
+
+function stopSource() {
+  live = false; loopId++;
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  stream = null; video.pause(); video.removeAttribute('src'); video.srcObject = null;
+  $('stage').classList.remove('live', 'demo');
+}
+async function begin(label) {
+  $('status').textContent = 'Loading AI model…';
+  model = model || await cocoSsd.load();
+  live = true; $('draw').disabled = false;
+  $('stage').classList.add('live');
+  $('stage').classList.toggle('demo', demo);
+  $('status').textContent = label + ' Tap "Mark a slot", then drag a box over a parking space.';
+  detect();
+}
+
 $('start').onclick = async () => {
-  $('start').disabled = true;
+  stopSource(); demo = false;
   try {
     $('status').textContent = 'Opening camera…';
-    const stream = await navigator.mediaDevices.getUserMedia({
+    stream = await navigator.mediaDevices.getUserMedia({
       video: { facingMode: { ideal: 'environment' } }, audio: false });
     video.srcObject = stream;
     await video.play();
-    stream.getVideoTracks()[0].onended = () => { live = false; $('stage').classList.remove('live'); $('start').disabled = false; render(); };
-    $('status').textContent = 'Loading AI model…';
-    model = model || await cocoSsd.load();
-    live = true;
-    $('stage').classList.add('live');
-    $('draw').disabled = false;
-    $('status').textContent = 'Camera is live. Tap "Mark a slot", then drag a box over a parking space.';
-    detect();
+    stream.getVideoTracks()[0].onended = () => { stopSource(); render(); };
+    await begin('Camera is live.');
   } catch (e) {
-    $('start').disabled = false;
     $('status').textContent = 'Could not start: ' + e.message + '. Allow camera access and use https or localhost.';
   }
 };
 
-async function detect() {
-  if (!live) return;
+async function playDemo(src) {
+  stopSource(); demo = true;
+  try {
+    $('status').textContent = 'Loading demo video…';
+    video.loop = true; video.src = src;
+    await video.play();
+    await begin('Demo video is playing (it does not feed the forecast).');
+  } catch (e) {
+    demo = false; stopSource();
+    $('status').textContent = 'Could not play the video. Add a file named demo.mp4 next to index.html, or use Upload video.';
+  }
+}
+$('demo').onclick = () => playDemo('demo.mp4');
+$('upload').onclick = () => $('file').click();
+$('file').onchange = e => { const f = e.target.files[0]; if (f) playDemo(URL.createObjectURL(f)); e.target.value = ''; };
+
+async function detect(id = ++loopId) {
+  if (!live || id !== loopId) return;
   const w = video.videoWidth, h = video.videoHeight;
   const found = (await model.detect(video, 30, 0.4)).filter(p => VEHICLES.includes(p.class));
-  if (!live) return;
+  if (!live || id !== loopId) return;
   slots.forEach(s => {
     // occupied when the centre of a detected vehicle lies inside the slot
     const hit = found.some(({ bbox: [x, y, bw, bh] }) => {
@@ -56,10 +83,11 @@ async function detect() {
   record();
   paint(found);
   render();
-  setTimeout(detect, 700);
+  setTimeout(() => detect(id), 700);
 }
 
 function record() {
+  if (demo) return;
   const known = slots.map((_, i) => state(i)).filter(s => s !== 'unknown');
   if (!known.length || Date.now() - lastSample < 60000) return;
   lastSample = Date.now();

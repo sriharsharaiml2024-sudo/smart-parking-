@@ -22,6 +22,11 @@ Without VS Code: run `python -m http.server 8000` in the folder, then open http:
 3. Tap "Start camera", then "Mark a slot" and drag over each space. Repeat for every slot.
 4. If the phone moves, remove all slots and mark them again.
 
+## Demo video
+- **Try demo video** plays a file named `demo.mp4`. Add a short clip of a parking lot (filmed from above or at an angle) to the same folder as `index.html` and upload it to GitHub with the other files. Keep it under about 25 MB.
+- **Upload video** lets anyone pick a parking-lot video from their own device.
+- Mark the slots again for each video, because slot boxes depend on the camera view. Demo footage is not added to the forecast history.
+
 ## Limits of this version
 - Bookings and history are stored only in that browser. Other users cannot see them.
 - There is no online payment or login.
